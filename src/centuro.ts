@@ -119,7 +119,7 @@ export class CenturoApiError extends Error {
 export interface CenturoClientOptions {
   clientId: string;
   clientSecret: string;
-  /** The API host, e.g. `https://qat-api-goglobal.centuroglobal.com`. */
+  /** The API host, e.g. `https://api-goglobal.centuroglobal.com` (production). */
   apiUrl: string;
   /** Defaults to `${apiUrl}/oauth2/token`. */
   tokenUrl?: string;
@@ -152,7 +152,7 @@ export class CenturoClient {
     return new CenturoClient({
       clientId: env.CENTURO_CLIENT_ID!,
       clientSecret: env.CENTURO_CLIENT_SECRET!,
-      apiUrl: env.CENTURO_API_URL || "https://qat-api-goglobal.centuroglobal.com",
+      apiUrl: env.CENTURO_API_URL || "https://api-goglobal.centuroglobal.com",
       scopes: env.CENTURO_SCOPES?.split(/[\s,]+/).filter(Boolean),
     });
   }

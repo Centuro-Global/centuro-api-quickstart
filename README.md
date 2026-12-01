@@ -18,13 +18,13 @@ Clone this repo, add your API key, run `npm run me`, and you're connected.
 |---|---|
 | [`src/centuro.ts`](src/centuro.ts) | A small, typed client with no dependencies. Copy it into your own project. It gets and renews access tokens, pages through lists and turns errors into exceptions you can handle. |
 | [`examples/`](examples) | Short scripts that each do one thing: check your key, list cases, read a case, page through everything. |
-| [`postman/`](postman) | A Postman collection with a test for every endpoint, plus environments for QAT and local. |
+| [`postman/`](postman) | A Postman collection with a test for every endpoint, plus environments for production, QAT and local. |
 
 ## Quickstart
 
 You need **Node.js 20.12 or later** and an **API key**. An API key is a client ID and a secret.
 
-> **Getting a key.** During the pilot, your Centuro contact will send you a key for **QAT**, our test environment. Soon your company admins will be able to create keys themselves in the Centuro web app.
+> **Getting a key.** A company admin creates keys in the Centuro web app: go to **Company → Integrations**, open the **API keys** tab and choose **Create API key**. The secret is shown once, so store it safely. To build against test data first, ask your Centuro contact for a key for **QAT**, our test environment.
 
 ```bash
 git clone https://github.com/Centuro-Global/centuro-api-quickstart.git
@@ -38,7 +38,7 @@ Open `.env` and paste in your client ID and secret:
 ```dotenv
 CENTURO_CLIENT_ID=cg_...
 CENTURO_CLIENT_SECRET=...
-CENTURO_API_URL=https://qat-api-goglobal.centuroglobal.com
+CENTURO_API_URL=https://api-goglobal.centuroglobal.com
 ```
 
 Then check it works:
@@ -74,7 +74,7 @@ import { CenturoClient, CenturoApiError } from "./centuro.js";
 const centuro = new CenturoClient({
   clientId: process.env.CENTURO_CLIENT_ID!,
   clientSecret: process.env.CENTURO_CLIENT_SECRET!,
-  apiUrl: "https://qat-api-goglobal.centuroglobal.com",
+  apiUrl: "https://api-goglobal.centuroglobal.com",
 });
 
 // One page
@@ -126,16 +126,16 @@ The same thing with `curl`:
 ```bash
 TOKEN=$(curl -s -u "$CENTURO_CLIENT_ID:$CENTURO_CLIENT_SECRET" \
   -d grant_type=client_credentials -d scope=cases:read \
-  https://qat-api-goglobal.centuroglobal.com/oauth2/token | jq -r .access_token)
+  https://api-goglobal.centuroglobal.com/oauth2/token | jq -r .access_token)
 
-curl -H "Authorization: Bearer $TOKEN" https://qat-api-goglobal.centuroglobal.com/v1/cases
+curl -H "Authorization: Bearer $TOKEN" https://api-goglobal.centuroglobal.com/v1/cases
 ```
 
 > **Ask for the scopes you need.** A token only carries the scopes you put in `scope`, even if your key has more. If you leave one out, calls that need it return `403 insufficient-scope`. The client asks for `cases:read` by default. Set `CENTURO_SCOPES` to change that.
 
 ## Endpoints
 
-Base URL: `https://qat-api-goglobal.centuroglobal.com`
+Base URL: `https://api-goglobal.centuroglobal.com`
 
 | Method | Path | Scope | What it returns |
 |---|---|---|---|
@@ -240,22 +240,23 @@ Branch on the last part of `type`. It never changes. The `title` and `detail` ar
 
 The [`postman/`](postman) folder holds a collection with a request and tests for every endpoint. You don't need to manage tokens: the collection gets one with your key before the first request and renews it when it expires.
 
-1. In Postman, choose **Import** and pick `postman/centuro-public-api.postman_collection.json` and `postman/qat.postman_environment.json`.
-2. Select the **Centuro QAT** environment and fill in `clientId` and `clientSecret`. Put them in the **current value** column only, so they stay on your machine and aren't synced to your Postman workspace.
+1. In Postman, choose **Import** and pick `postman/centuro-public-api.postman_collection.json` and `postman/prod.postman_environment.json` (or `postman/qat.postman_environment.json` for a QAT key).
+2. Select the **Centuro production** environment (or **Centuro QAT**) and fill in `clientId` and `clientSecret`. Put them in the **current value** column only, so they stay on your machine and aren't synced to your Postman workspace.
 3. Send any request, or run the whole collection with the **Run** button to see the tests pass.
 
 Or run the same tests from the command line with [Newman](https://github.com/postmanlabs/newman). It uses the key in your `.env`, so the secret is never written into a file:
 
 ```bash
-npm run test:postman
+npm run test:postman          # production
+npm run test:postman -- qat   # QAT, with a QAT key
 ```
 
 ## Environments
 
 | Environment | `CENTURO_API_URL` | Use it for |
 |---|---|---|
-| **QAT** | `https://qat-api-goglobal.centuroglobal.com` | Building and testing your integration. The data is test data. |
-| Production | *coming soon* | Your live integration. You'll need a separate production key. |
+| **Production** | `https://api-goglobal.centuroglobal.com` | Your live integration. Company admins create keys under **Company → Integrations**. This is the default. |
+| QAT | `https://qat-api-goglobal.centuroglobal.com` | Building and testing against test data. Ask your Centuro contact for a QAT key. |
 
 Keys only work in the environment they were created in.
 
