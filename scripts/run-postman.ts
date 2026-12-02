@@ -1,4 +1,5 @@
-// npm run test:postman            runs the Postman tests against QAT, using the key in your .env
+// npm run test:postman            runs the Postman tests against production, using the key in your .env
+// npm run test:postman -- qat     runs them against QAT, the test environment
 // npm run test:postman -- local   runs them against a Centuro API on http://localhost:8080
 //
 // Your secret is passed to Newman from .env. It is never written into the environment files.
@@ -11,7 +12,7 @@ try {
   // No .env file: fall back to variables already set in the shell.
 }
 
-const target = process.argv[2] ?? "qat";
+const target = process.argv[2] ?? "prod";
 const {
   CENTURO_CLIENT_ID: clientId,
   CENTURO_CLIENT_SECRET: clientSecret,
@@ -29,7 +30,7 @@ const envVar = [
   { key: "clientSecret", value: clientSecret },
   ...(scopes ? [{ key: "scopes", value: scopes.split(/[\s,]+/).filter(Boolean).join(" ") }] : []),
   // CENTURO_API_URL wins over the environment file, so the tests call the same API as the examples.
-  ...(apiUrl && target === "qat" ? [{ key: "apiUrl", value: apiUrl }] : []),
+  ...(apiUrl && target !== "local" ? [{ key: "apiUrl", value: apiUrl }] : []),
 ];
 
 newman.run(

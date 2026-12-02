@@ -1,6 +1,6 @@
 {
   "name": "centuro-api-quickstart",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Clone, add your API key, and call the Centuro Global public API in under a minute.",
   "license": "MIT",
   "private": true,
